@@ -6,14 +6,14 @@
 
   <groupId>dev.demeng</groupId>
   <artifactId>rankgrantplus</artifactId>
-  <version>4.2.4</version>
+  <version>4.2.5</version>
   <packaging>jar</packaging>
 
   <name>RankGrantPlus</name>
 
   <description>Give ranks with durations and reasons through intuitive GUI menus.</description>
   <properties>
-    <java.version>17</java.version>
+    <java.version>25</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
   <url>https://demeng.dev/</url>
@@ -28,6 +28,8 @@
         <configuration>
           <source>${java.version}</source>
           <target>${java.version}</target>
+          <!-- JDK 23+ no longer runs annotation processors (Lombok) by default -->
+          <proc>full</proc>
           <compilerArgs>
             <!-- Preserves parameter names -->
             <arg>-parameters</arg>
@@ -37,7 +39,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-shade-plugin</artifactId>
-        <version>3.6.1</version>
+        <version>3.6.2</version>
         <executions>
           <execution>
             <phase>package</phase>
@@ -85,13 +87,13 @@
     <dependency>
       <groupId>org.spigotmc</groupId>
       <artifactId>spigot-api</artifactId>
-      <version>26.3-R0.1-SNAPSHOT</version>
+      <version>26.4.1-R0.1-SNAPSHOT</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>dev.demeng.pluginbase</groupId>
       <artifactId>pluginbase-core</artifactId>
-      <version>1.38.3</version>
+      <version>1.39.3</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
