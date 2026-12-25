@@ -28,6 +28,7 @@ import dev.demeng.pluginbase.Common;
 import dev.demeng.rankgrantplus.RankGrantPlus;
 import java.io.IOException;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.UnaryOperator;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
@@ -54,11 +55,10 @@ public class GrantExpirationTask implements Runnable {
       }
 
       final String[] split = key.split(",");
-      //noinspection deprecation
-      final String target = Bukkit.getOfflinePlayer(split[0]).getName();
+      // The name is null if the server has never seen the player.
+      final String target = Objects.requireNonNullElse(
+          Bukkit.getOfflinePlayer(UUID.fromString(split[0])).getName(), split[0]);
       final String rank = split[1];
-
-      Objects.requireNonNull(target, "Expiration target name is null");
 
       final UnaryOperator<String> placeholders =
           str -> str.replace("%target%", target).replace("%rank%", rank);
