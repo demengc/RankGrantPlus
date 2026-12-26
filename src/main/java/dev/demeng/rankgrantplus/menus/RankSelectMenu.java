@@ -24,7 +24,6 @@
 
 package dev.demeng.rankgrantplus.menus;
 
-import dev.demeng.pluginbase.menu.model.MenuButton;
 import dev.demeng.rankgrantplus.RankGrantPlus;
 import dev.demeng.rankgrantplus.util.ConfigMenu;
 import dev.demeng.rankgrantplus.util.Utils;
@@ -38,7 +37,7 @@ import org.bukkit.entity.Player;
 public class RankSelectMenu extends ConfigMenu {
 
   public RankSelectMenu(RankGrantPlus i, Player issuer, OfflinePlayer target) {
-    super(i, "rank-select", str -> str.replace("%target%",
+    super(i, issuer, "rank-select", str -> str.replace("%target%",
         Objects.requireNonNull(target.getName(), "Target name is null")));
 
     for (String rank : Objects.requireNonNull(
@@ -54,12 +53,13 @@ public class RankSelectMenu extends ConfigMenu {
         continue;
       }
 
-      addButton(MenuButton.create(
+      createButton(
           Objects.requireNonNull(i.getRanks().getConfigurationSection("ranks." + rank)),
           str -> str
               .replace("%target%", target.getName())
               .replace("%rank%", Utils.getRankName(rank)),
-          event -> new DurationSelectMenu(i, issuer, target, rank).open(issuer)));
+          event -> new DurationSelectMenu(i, issuer, target, rank).open(issuer))
+          .ifPresent(this::addButton);
     }
   }
 }

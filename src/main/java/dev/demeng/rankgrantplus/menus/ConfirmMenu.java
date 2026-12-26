@@ -27,7 +27,6 @@ package dev.demeng.rankgrantplus.menus;
 import dev.demeng.pluginbase.Common;
 import dev.demeng.pluginbase.Time;
 import dev.demeng.pluginbase.Time.DurationFormatter;
-import dev.demeng.pluginbase.menu.model.MenuButton;
 import dev.demeng.pluginbase.text.Text;
 import dev.demeng.rankgrantplus.RankGrantPlus;
 import dev.demeng.rankgrantplus.util.ConfigMenu;
@@ -54,7 +53,7 @@ public class ConfirmMenu extends ConfigMenu {
 
   ConfirmMenu(RankGrantPlus i, Player issuer, OfflinePlayer target, String rank,
       long duration, String reason) {
-    super(i, "confirm", str -> str.replace("%target%",
+    super(i, issuer, "confirm", str -> str.replace("%target%",
         Objects.requireNonNull(target.getName(), "Target name is null")));
 
     this.i = i;
@@ -70,22 +69,22 @@ public class ConfirmMenu extends ConfigMenu {
         .replace("%duration%", Utils.formatDuration(duration))
         .replace("%reason%", Utils.getReasonName(reason));
 
-    addButton(MenuButton.create(Objects.requireNonNull(
+    createButton(Objects.requireNonNull(
             i.getSettings().getConfigurationSection("menus.confirm.confirm"),
             "Confirm button is null"), placeholders,
         event -> {
           grant();
           Text.tell(issuer, placeholders.apply(i.getMessages().getString("grant-confirm")));
           issuer.closeInventory();
-        }));
+        }).ifPresent(this::addButton);
 
-    addButton(MenuButton.create(Objects.requireNonNull(
+    createButton(Objects.requireNonNull(
             i.getSettings().getConfigurationSection("menus.confirm.cancel"),
             "Cancel button is null"), placeholders,
         event -> {
           Text.tell(issuer, placeholders.apply(i.getMessages().getString("grant-cancel")));
           issuer.closeInventory();
-        }));
+        }).ifPresent(this::addButton);
   }
 
   private void grant() {

@@ -24,7 +24,6 @@
 
 package dev.demeng.rankgrantplus.menus;
 
-import dev.demeng.pluginbase.menu.model.MenuButton;
 import dev.demeng.rankgrantplus.RankGrantPlus;
 import dev.demeng.rankgrantplus.util.ConfigMenu;
 import dev.demeng.rankgrantplus.util.Utils;
@@ -40,7 +39,7 @@ public class ReasonSelectMenu extends ConfigMenu {
 
   ReasonSelectMenu(RankGrantPlus i, Player issuer, OfflinePlayer target, String rank,
       long duration) {
-    super(i, "reason-select", str -> str.replace("%target%",
+    super(i, issuer, "reason-select", str -> str.replace("%target%",
         Objects.requireNonNull(target.getName(), "Target name is null")));
 
     final UnaryOperator<String> placeholders = str -> str
@@ -62,9 +61,10 @@ public class ReasonSelectMenu extends ConfigMenu {
         continue;
       }
 
-      addButton(MenuButton.create(
+      createButton(
           Objects.requireNonNull(i.getSettings().getConfigurationSection(path)), placeholders,
-          event -> new ConfirmMenu(i, issuer, target, rank, duration, reason).open(issuer)));
+          event -> new ConfirmMenu(i, issuer, target, rank, duration, reason).open(issuer))
+          .ifPresent(this::addButton);
     }
   }
 }

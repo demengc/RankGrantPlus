@@ -25,13 +25,17 @@
 package dev.demeng.rankgrantplus.menus;
 
 import dev.demeng.pluginbase.DynamicPlaceholders;
+import dev.demeng.pluginbase.cooldown.Cooldown;
 import dev.demeng.pluginbase.menu.model.MenuButton;
 import dev.demeng.rankgrantplus.RankGrantPlus;
 import dev.demeng.rankgrantplus.util.ConfigMenu;
 import dev.demeng.rankgrantplus.util.Utils;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.bukkit.OfflinePlayer;
@@ -46,9 +50,6 @@ public class DurationSelectMenu extends ConfigMenu {
   // The map of the duration options and its equivalent value in seconds.
   private static final Map<String, Long> OPTIONS = new HashMap<>();
 
-  // The rate limit in milliseconds before duration updates.
-  private static final long RATE_LIMIT = 180L;
-
   static {
     OPTIONS.put("add-minute", 60L);
     OPTIONS.put("add-hour", 3600L);
@@ -61,25 +62,17 @@ public class DurationSelectMenu extends ConfigMenu {
     OPTIONS.put("subtract-week", -604800L);
   }
 
-  private final Map<Long, MenuButton> optionButtons = new HashMap<>();
-
-  private final RankGrantPlus i;
-  private final Player issuer;
-  private final OfflinePlayer target;
-  private final String rank;
+  // The buttons before placeholders are set, since the duration changes while the menu is open.
+  private final List<MenuButton> templates = new ArrayList<>();
+  private final Cooldown updateCooldown = Cooldown.of(180, TimeUnit.MILLISECONDS);
 
   private long currentSeconds = 0;
   private final Placeholders placeholders;
-  private long lastClicked;
 
   DurationSelectMenu(RankGrantPlus i, Player issuer, OfflinePlayer target, String rank) {
-    super(i, "duration-select", str -> str.replace("%target%",
+    super(i, issuer, "duration-select", str -> str.replace("%target%",
         Objects.requireNonNull(target.getName(), "Target name is null")));
 
-    this.i = i;
-    this.issuer = issuer;
-    this.target = target;
-    this.rank = rank;
     this.placeholders = new Placeholders(
         target.getName(), Utils.getRankName(rank), "Permanent");
 
@@ -89,37 +82,34 @@ public class DurationSelectMenu extends ConfigMenu {
           .getConfigurationSection("menus.duration-select." + option.getKey());
 
       if (section != null) {
-        optionButtons.put(option.getValue(), MenuButton.create(section, null));
+        createButton(section, null, event -> {
+          updateCurrentDuration(option.getValue());
+          reload();
+          issuer.updateInventory();
+        }).ifPresent(templates::add);
       }
     }
+
+    createButton(Objects.requireNonNull(
+            i.getSettings().getConfigurationSection("menus.duration-select.continue")), null,
+        event -> new ReasonSelectMenu(i, issuer, target, rank, currentSeconds).open(issuer))
+        .ifPresent(templates::add);
 
     reload();
   }
 
   private void reload() {
-
-    for (Map.Entry<Long, MenuButton> entry : optionButtons.entrySet()) {
-      addButton(MenuButton.create(entry.getValue().getSlot(),
-          placeholders.replace(entry.getValue().getStack()), event -> {
-            updateCurrentDuration(entry.getKey());
-            reload();
-            issuer.updateInventory();
-          }));
+    for (MenuButton template : templates) {
+      addButton(template.getSlot(), placeholders.replace(template.getStack()),
+          template.getConsumer());
     }
-
-    addButton(MenuButton.create(Objects.requireNonNull(
-            i.getSettings().getConfigurationSection("menus.duration-select.continue")),
-        placeholders.toOperator(),
-        event -> new ReasonSelectMenu(i, issuer, target, rank, currentSeconds).open(issuer)));
   }
 
   private void updateCurrentDuration(long secondsToAdd) {
 
-    if (lastClicked + RATE_LIMIT > System.currentTimeMillis()) {
+    if (!updateCooldown.test()) {
       return;
     }
-
-    lastClicked = System.currentTimeMillis();
 
     currentSeconds += secondsToAdd;
 
