@@ -6,7 +6,7 @@
 
   <groupId>dev.demeng</groupId>
   <artifactId>rankgrantplus</artifactId>
-  <version>4.2.5</version>
+  <version>4.3.0</version>
   <packaging>jar</packaging>
 
   <name>RankGrantPlus</name>
@@ -93,7 +93,7 @@
     <dependency>
       <groupId>dev.demeng.pluginbase</groupId>
       <artifactId>pluginbase-core</artifactId>
-      <version>1.39.3</version>
+      <version>1.40.0</version>
       <scope>compile</scope>
     </dependency>
     <dependency>

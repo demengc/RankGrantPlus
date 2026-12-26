@@ -1,7 +1,7 @@
 name: RankGrantPlus
 version: '${project.version}'
 main: dev.demeng.rankgrantplus.RankGrantPlus
-api-version: 1.13
+api-version: '26.4.1'
 prefix: RankGrant+
 depend: [ Vault ]
 authors: [ Demeng ]
